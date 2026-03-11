@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SonicWave Festival 2026 | Official Ticketing</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary: #FF6B35;
+            --accent: #FFD23F;
+            --dark: #1A1A2E;
+            --light: #F8F9FA;
+            --gradient: linear-gradient(135deg, #FF6B35 0%, #FF8E53 50%, #FFD23F 100%);
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--dark);
+            color: var(--light);
+            line-height: 1.6;
+        }
+
+        /* Navigation */
+        .navbar {
+            position: fixed; top: 0; width: 100%; padding: 1rem 5%;
+            display: flex; justify-content: space-between; align-items: center;
+            z-index: 1000; background: rgba(26, 26, 46, 0.95);
+            backdrop-filter: blur(10px); border-bottom: 1px solid rgba(255, 107, 53, 0.2);
+        }
+
+        .logo { font-size: 1.8rem; font-weight: 800; background: var(--gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+        /* Hero */
+        .hero {
+            min-height: 100vh;
+            background: linear-gradient(rgba(26, 26, 46, 0.7), rgba(26, 26, 46, 0.9)), 
+                        url('https://images.unsplash.com/photo-1459749411175-04bf5292ceea?w=1920') center/cover;
+            display: flex; align-items: center; justify-content: center; text-align: center;
+        }
+
+        .hero h1 { font-size: clamp(2.5rem, 8vw, 5rem); font-weight: 800; }
+        .hero h1 span { background: var(--gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+        /* Tickets */
+        section { padding: 5rem 5%; }
+        .tickets-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; max-width: 1100px; margin: 0 auto; }
+        
+        .ticket-card {
+            background: rgba(255, 255, 255, 0.05); border-radius: 20px; padding: 2.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.1); transition: 0.3s; text-align: center;
+        }
+        .ticket-card:hover { transform: translateY(-10px); border-color: var(--primary); }
+        .ticket-price { font-size: 3.5rem; font-weight: 800; color: var(--primary); margin: 1rem 0; }
+
+        /* Controls */
+        .qty-btn { width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--primary); background: transparent; color: white; cursor: pointer; }
+        .btn { 
+            display: inline-block; width: 100%; padding: 1rem; border-radius: 50px; 
+            background: var(--gradient); color: white; text-decoration: none; font-weight: 700; border: none; cursor: pointer;
+        }
+
+        /* Modal */
+        .modal {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.9); z-index: 2000; justify-content: center; align-items: center;
+        }
+        .modal.active { display: flex; }
+        .modal-content { background: var(--dark); padding: 3rem; border-radius: 20px; border: 1px solid var(--primary); text-align: center; }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="logo">SONICWAVE</div>
+    </nav>
+
+    <section class="hero">
+        <div>
+            <h1>THE <span>SOUND</span> OF 2026</h1>
+            <p>Experience the ultimate beach festival.</p>
+        </div>
+    </section>
+
+    <section id="tickets">
+        <div class="tickets-grid">
+            <div class="ticket-card">
+                <h2>General Admission</h2>
+                <div class="ticket-price">$149</div>
+                <div style="margin: 1rem 0;">
+                    <button class="qty-btn" onclick="updateQty(this, -1)">-</button>
+                    <span class="qty" style="margin: 0 1rem; font-size: 1.5rem; font-weight: 700;">1</span>
+                    <button class="qty-btn" onclick="updateQty(this, 1)">+</button>
+                </div>
+                <button class="btn" onclick="checkout('General Admission', this)">Buy Tickets</button>
+            </div>
+
+            <div class="ticket-card" style="border-color: var(--accent);">
+                <h2>VIP Pass</h2>
+                <div class="ticket-price" style="color: var(--accent);">$299</div>
+                <div style="margin: 1rem 0;">
+                    <button class="qty-btn" style="border-color: var(--accent);" onclick="updateQty(this, -1)">-</button>
+                    <span class="qty" style="margin: 0 1rem; font-size: 1.5rem; font-weight: 700;">1</span>
+                    <button class="qty-btn" style="border-color: var(--accent);" onclick="updateQty(this, 1)">+</button>
+                </div>
+                <button class="btn" style="background: var(--accent); color: black;" onclick="checkout('VIP Pass', this)">Go VIP</button>
+            </div>
+        </div>
+    </section>
+
+    <div class="modal" id="modal">
+        <div class="modal-content">
+            <h2 id="m-title"></h2>
+            <p id="m-desc" style="margin: 1rem 0;"></p>
+            <button class="btn" onclick="closeM()">Confirm Order</button>
+        </div>
+    </div>
+
+    <script>
+        function updateQty(btn, change) {
+            const span = btn.parentElement.querySelector('.qty');
+            let val = parseInt(span.innerText) + change;
+            if (val < 1) val = 1;
+            span.innerText = val;
+        }
+
+        function checkout(name, btn) {
+            const qty = btn.parentElement.querySelector('.qty').innerText;
+            document.getElementById('m-title').innerText = "Order for " + name;
+            document.getElementById('m-desc').innerText = "Quantity: " + qty + " Tickets Selected";
+            document.getElementById('modal').classList.add('active');
+        }
+
+        function closeM() {
+            document.getElementById('modal').classList.remove('active');
+            alert("Order Submitted!");
+        }
+    </script>
+</body>
+</html>
